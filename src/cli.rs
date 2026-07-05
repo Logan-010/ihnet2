@@ -1,5 +1,5 @@
 use crate::config::ConnectRoute;
-use clap::{Parser, Subcommand};
+use clap::{ArgGroup, Parser, Subcommand};
 use iroh::RelayUrl;
 use std::{net::SocketAddr, path::PathBuf};
 
@@ -56,6 +56,11 @@ pub enum RouteCommand {
         name: Option<String>,
     },
     /// Create a route
+    #[command(group(
+        ArgGroup::new("protocol")
+            .args(["tcp", "udp"])
+            .required(true)
+    ))]
     Create {
         /// Local address to share
         address: SocketAddr,
@@ -71,6 +76,18 @@ pub enum RouteCommand {
         /// Authentication
         #[arg(long, short)]
         auth: Option<String>,
+
+        /// Set ID
+        #[arg(long, short)]
+        id: Option<String>,
+
+        /// Set name
+        #[arg(long, short)]
+        name: Option<String>,
+
+        /// Local address for client to listen on
+        #[arg(long, short)]
+        local_addr: Option<SocketAddr>,
 
         /// Copy command to clipboard
         #[arg(long, short)]
@@ -90,6 +107,11 @@ pub enum RouteCommand {
         name: Option<String>,
     },
     /// Export a route
+    #[command(group(
+        ArgGroup::new("protocol")
+            .args(["tcp", "udp"])
+            .required(true)
+    ))]
     Export {
         /// Local address to share
         address: SocketAddr,
@@ -105,6 +127,18 @@ pub enum RouteCommand {
         /// Authentication
         #[arg(long, short)]
         auth: Option<String>,
+
+        /// Set ID
+        #[arg(long, short)]
+        id: Option<String>,
+
+        /// Set name
+        #[arg(long, short)]
+        name: Option<String>,
+
+        /// Local address for client to listen on
+        #[arg(long, short)]
+        local_addr: Option<SocketAddr>,
 
         /// Output route path
         to: Option<PathBuf>,

@@ -4,14 +4,18 @@ use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, env, io::Cursor, net::SocketAddr, path::Path, str::FromStr};
 use tokio::{fs, io};
 
+const fn not(value: &bool) -> bool {
+    !*value
+}
+
 #[derive(Serialize, Deserialize, PartialEq, Eq, Hash, Clone, Debug)]
 pub struct ForwardRoute {
     pub id: String,
     pub address: SocketAddr,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tcp: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub udp: Option<bool>,
+    #[serde(default, skip_serializing_if = "not")]
+    pub tcp: bool,
+    #[serde(default, skip_serializing_if = "not")]
+    pub udp: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auth: Option<String>,
 }
@@ -22,10 +26,10 @@ pub struct ConnectRoute {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     pub public_key: PublicKey,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tcp: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub udp: Option<bool>,
+    #[serde(default, skip_serializing_if = "not")]
+    pub tcp: bool,
+    #[serde(default, skip_serializing_if = "not")]
+    pub udp: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub address: Option<SocketAddr>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -33,12 +37,12 @@ pub struct ConnectRoute {
 }
 
 impl ConnectRoute {
-    pub fn encode(&self) -> yaml_serde::Result<String> {
-        yaml_serde::to_string(self)
+    pub fn encode(&self) -> Result<String, toml::ser::Error> {
+        toml::to_string_pretty(self)
     }
 
-    pub fn decode<D: AsRef<[u8]>>(d: D) -> yaml_serde::Result<Self> {
-        yaml_serde::from_slice(d.as_ref())
+    pub fn decode<D: AsRef<[u8]>>(d: D) -> Result<Self, toml::de::Error> {
+        toml::from_slice(d.as_ref())
     }
 
     pub fn ticket(&self) -> String {
@@ -112,13 +116,13 @@ impl Config {
             Some(v) => v.as_ref().to_path_buf(),
             None => env::home_dir()
                 .ok_or_else(|| io::Error::other("Failed to get home directory"))?
-                .join(".ihnet2.yaml"),
+                .join(".ihnet2.toml"),
         };
 
         let cfg = if path.exists() {
             let data = fs::read(path).await?;
 
-            yaml_serde::from_slice(&data).map_err(io::Error::other)?
+            toml::from_slice(&data).map_err(io::Error::other)?
         } else {
             if let Some(parent) = path.parent()
                 && !parent.exists()
@@ -128,7 +132,7 @@ impl Config {
 
             let default = Self::new();
 
-            let data = yaml_serde::to_string(&default).map_err(io::Error::other)?;
+            let data = toml::to_string_pretty(&default).map_err(io::Error::other)?;
 
             fs::write(path, data).await?;
 
@@ -143,10 +147,10 @@ impl Config {
             Some(v) => v.as_ref().to_path_buf(),
             None => env::home_dir()
                 .ok_or_else(|| io::Error::other("Failed to get home directory"))?
-                .join(".ihnet2.yaml"),
+                .join(".ihnet2.toml"),
         };
 
-        let data = yaml_serde::to_string(self).map_err(io::Error::other)?;
+        let data = toml::to_string_pretty(self).map_err(io::Error::other)?;
 
         fs::write(path, data).await?;
 

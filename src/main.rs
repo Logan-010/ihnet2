@@ -5,7 +5,7 @@ mod util;
 
 use clap::Parser;
 use cli::{Cli, Command, RouteCommand};
-use color_eyre::eyre::ContextCompat;
+use color_eyre::eyre::{ContextCompat, bail};
 use config::{Config, ConnectRoute, ForwardRoute};
 use std::{collections::HashSet, path::PathBuf};
 use tokio::{fs, select, signal};
@@ -61,6 +61,7 @@ async fn main() -> color_eyre::Result<()> {
                 ticket.name = name.or(ticket.name);
                 let r = match config.connect.take() {
                     Some(mut routes) => {
+                        routes.remove(&ticket);
                         routes.insert(ticket);
                         routes
                     }
@@ -79,24 +80,38 @@ async fn main() -> color_eyre::Result<()> {
                 tcp,
                 udp,
                 auth,
+                id,
+                name,
+                local_addr,
                 copy,
             } => {
-                let id: [u8; 32] = rand::random();
-                let id_str = hex::encode(id);
+                let id = match id {
+                    Some(i) => {
+                        if hex::decode(&i).is_err() {
+                            bail!("Invalid ID");
+                        }
+
+                        i
+                    }
+                    None => {
+                        let id: [u8; 32] = rand::random();
+                        hex::encode(id)
+                    }
+                };
 
                 let forward = ForwardRoute {
-                    id: id_str,
+                    id,
                     address,
-                    tcp: if tcp { Some(true) } else { None },
-                    udp: if udp { Some(true) } else { None },
+                    tcp,
+                    udp,
                     auth: auth.clone(),
                 };
 
                 let connect = ConnectRoute {
                     id: forward.id.clone(),
-                    name: None,
+                    name,
                     public_key: config.key().context("Invalid identity")?.public(),
-                    address: None,
+                    address: local_addr,
                     tcp: forward.tcp,
                     udp: forward.udp,
                     auth: auth.clone(),
@@ -104,6 +119,7 @@ async fn main() -> color_eyre::Result<()> {
 
                 let r = match config.forward.take() {
                     Some(mut routes) => {
+                        routes.remove(&forward);
                         routes.insert(forward);
                         routes
                     }
@@ -137,6 +153,7 @@ async fn main() -> color_eyre::Result<()> {
                 route.address = address.or(route.address);
                 let r = match config.connect.take() {
                     Some(mut routes) => {
+                        routes.remove(&route);
                         routes.insert(route);
                         routes
                     }
@@ -155,24 +172,38 @@ async fn main() -> color_eyre::Result<()> {
                 tcp,
                 udp,
                 auth,
+                id,
+                name,
+                local_addr,
                 to,
             } => {
-                let id: [u8; 32] = rand::random();
-                let id_str = hex::encode(id);
+                let id = match id {
+                    Some(i) => {
+                        if hex::decode(&i).is_err() {
+                            bail!("Invalid ID");
+                        }
+
+                        i
+                    }
+                    None => {
+                        let id: [u8; 32] = rand::random();
+                        hex::encode(id)
+                    }
+                };
 
                 let forward = ForwardRoute {
-                    id: id_str,
+                    id,
                     address,
-                    tcp: if tcp { Some(true) } else { None },
-                    udp: if udp { Some(true) } else { None },
+                    tcp,
+                    udp,
                     auth: auth.clone(),
                 };
 
                 let connect = ConnectRoute {
                     id: forward.id.clone(),
-                    name: None,
+                    name,
                     public_key: config.key().context("Invalid identity")?.public(),
-                    address: None,
+                    address: local_addr,
                     tcp: forward.tcp,
                     udp: forward.udp,
                     auth: auth.clone(),
@@ -180,6 +211,7 @@ async fn main() -> color_eyre::Result<()> {
 
                 let r = match config.forward.take() {
                     Some(mut routes) => {
+                        routes.remove(&forward);
                         routes.insert(forward);
                         routes
                     }
@@ -193,7 +225,7 @@ async fn main() -> color_eyre::Result<()> {
                 config.forward = Some(r);
                 config.save(cli.config.as_ref()).await?;
 
-                let path = to.unwrap_or_else(|| PathBuf::from("route.yaml"));
+                let path = to.unwrap_or_else(|| PathBuf::from("route.toml"));
                 let data = connect.encode()?;
                 fs::write(path, data).await?;
             }

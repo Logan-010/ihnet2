@@ -50,17 +50,14 @@ pub async fn task(config: Config, cancel: CancellationToken) -> color_eyre::Resu
         for route in routes {
             let id = route.id.clone();
 
-            let tcp = route.tcp.unwrap_or(false);
-            let udp = route.udp.unwrap_or(false);
-
-            if tcp {
+            if route.tcp {
                 let alpn = build_alpn(TCP_PROTOCOL, &id)?;
                 let forward = ForwardTCP::new(route.clone(), cancel.child_token())?;
 
                 router_builder = router_builder.accept(alpn, forward);
             }
 
-            if udp {
+            if route.udp {
                 let alpn = build_alpn(UDP_PROTOCOL, &id)?;
                 let forward = ForwardUDP::new(route, cancel.child_token())?;
 

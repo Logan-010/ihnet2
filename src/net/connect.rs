@@ -24,7 +24,7 @@ pub async fn connect(
     route: ConnectRoute,
     cancel: CancellationToken,
 ) -> color_eyre::Result<()> {
-    if route.tcp.unwrap_or(false) {
+    if route.tcp {
         let ct = cancel.child_token();
         let e = endpoint.clone();
         let r = route.clone();
@@ -39,7 +39,7 @@ pub async fn connect(
         });
     }
 
-    if route.udp.unwrap_or(false) {
+    if route.udp {
         let ct = cancel.child_token();
         let e = endpoint.clone();
         let r = route.clone();
