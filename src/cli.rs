@@ -60,6 +60,7 @@ pub enum RouteCommand {
         ArgGroup::new("protocol")
             .args(["tcp", "udp"])
             .required(true)
+            .multiple(true)
     ))]
     Create {
         /// Local address to share
@@ -111,6 +112,7 @@ pub enum RouteCommand {
         ArgGroup::new("protocol")
             .args(["tcp", "udp"])
             .required(true)
+            .multiple(true)
     ))]
     Export {
         /// Local address to share
