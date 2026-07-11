@@ -85,6 +85,10 @@ tar -xzf "$ARCHIVE" -C "$TMPDIR"
 mkdir -p "$INSTALL_DIR"
 install -m 755 "$TMPDIR/ihnet2" "$INSTALL_DIR/ihnet2"
 
+if [ "$SERVICE_MODE" = "user" ]; then
+ln -s "$INSTALL_DIR/ihnet2" "$HOME/ihnet2"
+fi
+
 echo "Installed binary: $INSTALL_DIR/ihnet2"
 
 

@@ -28,6 +28,18 @@ anyone can connect to your ports.
 
 ## Installation
 
+## EXPERIMENTAL installer script (linux & macos only!)
+Run the following to run the script and add ihnet2 system service.
+```sh
+curl https://raw.githubusercontent.com/Logan-010/ihnet2/refs/heads/main/install.sh | sudo sh
+```
+
+OR install as a user service without root.
+
+```sh
+curl https://raw.githubusercontent.com/Logan-010/ihnet2/refs/heads/main/install.sh | sh -s user
+```
+
 To build IHNET2 from source:
 
 ```sh
