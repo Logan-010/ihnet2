@@ -53,7 +53,7 @@ fn main() -> color_eyre::Result<()> {
             Builder::new_current_thread()
                 .enable_all()
                 .build()?
-                .block_on(ipc::send(&daemon::state_dir()?, Message::Down))?;
+                .block_on(ipc::send(&daemon::state_dir()?, Message::Restart))?;
             println!("Restarted daemon");
         }
 
