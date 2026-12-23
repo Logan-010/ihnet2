@@ -91,6 +91,15 @@ fi
 
 echo "Installed binary: $INSTALL_DIR/ihnet2"
 
+# The installer can also download releases that predate the daemon subcommands.
+DAEMON_ARGS="daemon"
+DAEMON_PLIST_ARGS="<string>daemon</string>"
+if "$INSTALL_DIR/ihnet2" daemon up --help >/dev/null 2>&1; then
+    DAEMON_ARGS="daemon up --foreground"
+    DAEMON_PLIST_ARGS="<string>daemon</string>
+        <string>up</string>
+        <string>--foreground</string>"
+fi
 
 ########################################
 # systemd
@@ -104,13 +113,13 @@ if [ "$SERVICE_MODE" = "user" ]; then
 
     cat >"$HOME/.config/systemd/user/ihnet2.service" <<EOF
 [Unit]
-Description=ihnet2 daemon
+Description=ihnet2 daemon up -f
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=$INSTALL_DIR/ihnet2 daemon
+ExecStart=$INSTALL_DIR/ihnet2 $DAEMON_ARGS
 Restart=always
 RestartSec=5
 
@@ -130,13 +139,13 @@ else
 
     cat >/etc/systemd/system/ihnet2.service <<EOF
 [Unit]
-Description=ihnet2 daemon
+Description=ihnet2 daemon up -f
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=$INSTALL_DIR/ihnet2 daemon
+ExecStart=$INSTALL_DIR/ihnet2 $DAEMON_ARGS
 Restart=always
 RestartSec=5
 
@@ -166,7 +175,7 @@ if [ "$SERVICE_MODE" = "user" ]; then
 
     cat >"$HOME/.config/runit/ihnet2/run" <<EOF
 #!/bin/sh
-exec $INSTALL_DIR/ihnet2 daemon
+exec $INSTALL_DIR/ihnet2 $DAEMON_ARGS
 EOF
 
     chmod +x "$HOME/.config/runit/ihnet2/run"
@@ -187,7 +196,7 @@ else
 
     cat >/etc/sv/ihnet2/run <<EOF
 #!/bin/sh
-exec $INSTALL_DIR/ihnet2 daemon
+exec $INSTALL_DIR/ihnet2 $DAEMON_ARGS
 EOF
 
     chmod +x /etc/sv/ihnet2/run
@@ -229,7 +238,7 @@ if [ "$SERVICE_MODE" = "user" ]; then
     <key>ProgramArguments</key>
     <array>
         <string>$INSTALL_DIR/ihnet2</string>
-        <string>daemon</string>
+        $DAEMON_PLIST_ARGS
     </array>
 
     <key>RunAtLoad</key>
@@ -262,7 +271,7 @@ else
     <key>ProgramArguments</key>
     <array>
         <string>$INSTALL_DIR/ihnet2</string>
-        <string>daemon</string>
+        $DAEMON_PLIST_ARGS
     </array>
 
     <key>RunAtLoad</key>

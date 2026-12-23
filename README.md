@@ -29,7 +29,9 @@ anyone can connect to your ports.
 ## Installation
 
 ## EXPERIMENTAL installer script (linux & macos only!)
+
 Run the following to run the script and add ihnet2 system service.
+
 ```sh
 curl https://raw.githubusercontent.com/Logan-010/ihnet2/refs/heads/main/install.sh | sudo sh
 ```
@@ -53,8 +55,16 @@ The binary will be available in `target/release/ihnet2`.
 ### Start the daemon
 
 ```sh
-ihnet2 daemon
+ihnet2 daemon up
 ```
+
+Use `ihnet2 daemon up --foreground` to run under a service manager or in a
+terminal. Existing services that run `ihnet2 daemon` still start in the
+foreground.
+
+Run `ihnet2 daemon restart` to reload the running daemon's configuration after
+changing routes, or `ihnet2 daemon down` to stop it. Run these commands as the
+same user that started the daemon.
 
 ### Create a route to share a local service
 
@@ -72,30 +82,30 @@ ihnet2 route add <ticket>
 
 ### Import/export routes
 
-# Export a route to file
+## Export a route to file
 
 ```sh
-ihnet2 route export 127.0.0.1:8080 --to myroute.json
+ihnet2 route export 127.0.0.1:8080 --to myroute.toml
 ```
 
-# Import a route from file
+## Import a route from file
 
 ```sh
-ihnet2 route import myroute.json
+ihnet2 route import myroute.toml
 ```
 
-## Configuration
+### Configuration
 
 IHNET2 uses a configuration file for settings. The default location is
-`~/.ihnet2/config.toml` or you can specify a custom location with the -c flag.
+`~/.ihnet2.toml` or you can specify a custom file with the `-c` flag.
 
-## Security
+### Security
 
 - Authentication is handled via Argon2id key derivation
 - All communication is encrypted using iroh's secure transport
 - Port sharing is controlled through authentication tokens
 
-## License
+### License
 
 This project is licensed under the Unlicense. See the [UNLICENSE](UNLICENSE)
 file for details.

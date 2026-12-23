@@ -31,13 +31,29 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Launch IHNET2 daemon
-    Daemon,
+    /// IHNET2 daemon commands
+    Daemon {
+        #[clap(subcommand)]
+        command: DaemonCommand,
+    },
     /// Configure connections
     Route {
         #[clap(subcommand)]
         command: Box<RouteCommand>,
     },
+}
+
+#[derive(Subcommand)]
+pub enum DaemonCommand {
+    /// Start the daemon
+    Up {
+        #[arg(long, short)]
+        foreground: bool,
+    },
+    /// Stop the running daemon
+    Down,
+    /// Reload the configuration and restart networking
+    Restart,
 }
 
 #[derive(Subcommand)]

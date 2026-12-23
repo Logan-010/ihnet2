@@ -3,8 +3,8 @@ use crate::{
     net::{AUTH_HEADER, BUFFER_SIZE, HANDSHAKE, PUBL_HEADER, Stream},
 };
 use argon2::{
-    Argon2, PasswordHash, PasswordHasher, PasswordVerifier,
-    password_hash::{SaltString, rand_core::OsRng},
+    Argon2, PasswordHasher, PasswordVerifier,
+    password_hash::{PasswordHashString, SaltString, rand_core::OsRng},
 };
 use color_eyre::eyre::bail;
 use iroh::{endpoint::Connection, protocol::ProtocolHandler};
@@ -20,7 +20,7 @@ use tokio_util::sync::CancellationToken;
 
 async fn auth(
     route: &ForwardRoute,
-    hash: Option<&PasswordHash<'_>>,
+    hash: Option<&PasswordHashString>,
     conn: &Connection,
 ) -> color_eyre::Result<()> {
     let mut tx = conn.open_uni().await?;
@@ -39,7 +39,7 @@ async fn auth(
         let mut password = vec![0u8; password_length];
         rx.read_exact(&mut password).await?;
 
-        Argon2::default().verify_password(&password, hash)?;
+        Argon2::default().verify_password(&password, &hash.password_hash())?;
     } else {
         tx.write_all(PUBL_HEADER).await?;
     }
@@ -52,7 +52,7 @@ async fn auth(
 #[derive(Debug, Clone)]
 pub struct ForwardTCP {
     route: Arc<ForwardRoute>,
-    hash: Option<Arc<PasswordHash<'static>>>,
+    hash: Option<Arc<PasswordHashString>>,
     cancel: CancellationToken,
 }
 
@@ -61,12 +61,11 @@ impl ForwardTCP {
         let route = Arc::new(route);
 
         let hash = match route.auth.as_ref() {
-            Some(pw) => Some(Arc::new(PasswordHash::new(Box::leak(
+            Some(pw) => Some(Arc::new(
                 Argon2::default()
                     .hash_password(pw.as_bytes(), &SaltString::generate(&mut OsRng))?
-                    .to_string()
-                    .into_boxed_str(),
-            ))?)),
+                    .serialize(),
+            )),
             None => None,
         };
 
@@ -118,7 +117,7 @@ impl ProtocolHandler for ForwardTCP {
 #[derive(Debug, Clone)]
 pub struct ForwardUDP {
     route: Arc<ForwardRoute>,
-    hash: Option<Arc<PasswordHash<'static>>>,
+    hash: Option<Arc<PasswordHashString>>,
     cancel: CancellationToken,
 }
 
@@ -127,12 +126,11 @@ impl ForwardUDP {
         let route = Arc::new(route);
 
         let hash = match route.auth.as_ref() {
-            Some(pw) => Some(Arc::new(PasswordHash::new(Box::leak(
+            Some(pw) => Some(Arc::new(
                 Argon2::default()
                     .hash_password(pw.as_bytes(), &SaltString::generate(&mut OsRng))?
-                    .to_string()
-                    .into_boxed_str(),
-            ))?)),
+                    .serialize(),
+            )),
             None => None,
         };
 

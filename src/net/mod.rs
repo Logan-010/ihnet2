@@ -1,5 +1,5 @@
 mod task;
-pub use task::task;
+pub use task::Network;
 
 mod types;
 use types::*;

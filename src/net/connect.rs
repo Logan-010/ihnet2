@@ -15,21 +15,23 @@ use std::{
 use tokio::{
     io,
     net::{TcpListener, TcpStream, UdpSocket},
-    select, task,
+    select,
+    task::{self, JoinSet},
 };
 use tokio_util::sync::CancellationToken;
 
-pub async fn connect(
+pub fn connect(
     endpoint: Endpoint,
     route: ConnectRoute,
     cancel: CancellationToken,
-) -> color_eyre::Result<()> {
+    tasks: &mut JoinSet<()>,
+) {
     if route.tcp {
         let ct = cancel.child_token();
         let e = endpoint.clone();
         let r = route.clone();
         let ct2 = ct.child_token();
-        task::spawn(async move {
+        tasks.spawn(async move {
             select! {
                 _ = ct.cancelled() => {},
                 res = task_tcp(e, r, ct2) => if let Err(e) = res {
@@ -43,7 +45,7 @@ pub async fn connect(
         let ct = cancel.child_token();
         let e = endpoint.clone();
         let r = route.clone();
-        task::spawn(async move {
+        tasks.spawn(async move {
             select! {
                 _ = ct.cancelled() => {},
                 res = task_udp(e, r) => if let Err(e) = res {
@@ -52,8 +54,6 @@ pub async fn connect(
             }
         });
     }
-
-    Ok(())
 }
 
 async fn authenticate(conn: Connection, auth: Option<&str>) -> color_eyre::Result<Connection> {
