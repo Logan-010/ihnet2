@@ -6,7 +6,7 @@ authors = ["Logan-010"]
 description = "Port forwarding. Anytime, anywhere, anyhow."
 
 [dependencies]
-arboard = { version = "3.6.1", default-features = false, features = [
+arboard = { version = "3.7.0", default-features = false, features = [
     "core-graphics",
     "windows-sys",
     "wayland-data-control",
@@ -14,21 +14,21 @@ arboard = { version = "3.6.1", default-features = false, features = [
 argon2 = { version = "0.5.3", features = ["std"] }
 base64 = "0.22.1"
 ciborium = "0.2.2"
-clap = { version = "4.6.1", features = ["derive", "env"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
 color-eyre = "0.6.5"
 hex = "0.4.3"
-iroh = { version = "1.0.1", default-features = false, features = [
+iroh = { version = "1.7.0", default-features = false, features = [
     "fast-apple-datapath",
     "tls-aws-lc-rs",
     "portmapper",
 ] }
 iroh-mdns-address-lookup = "0.4.0"
-rand = "0.10.2"
-rustls = { version = "0.23.41", default-features = false, features = [
+rand = "0.10.5"
+rustls = { version = "0.23.49", default-features = false, features = [
     "prefer-post-quantum",
 ] }
-serde = { version = "1.0.228", features = ["derive"] }
-tokio = { version = "1.52.3", features = [
+serde = { version = "1.0.230", features = ["derive"] }
+tokio = { version = "1.55.0", features = [
     "rt-multi-thread",
     "fs",
     "signal",
@@ -36,10 +36,10 @@ tokio = { version = "1.52.3", features = [
     "net",
     "io-util",
 ] }
-tokio-util = { version = "0.7.18", default-features = false }
-toml = "1.1.2"
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tokio-util = { version = "0.7.20", default-features = false }
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
 [profile.release]
 opt-level = "z"
